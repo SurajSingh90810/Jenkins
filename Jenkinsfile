@@ -2,45 +2,33 @@ pipeline {
     agent any
 
     environment {
-        VERCEL_TOKEN = credentials('vercel_token')
+        VERCEL_TOKEN = credentials('VERCEL_TOKEN')
     }
 
     stages {
-        stage('Checkout') {
-            steps {
-                checkout scm
-            }
-        }
-
         stage('Install Dependencies') {
             steps {
-                bat 'npm install'
+                sh 'npm install'
             }
         }
-
         stage('Test') {
             steps {
-                echo 'Skipping tests — no tests available'
+                sh 'CI=true npm test'
             }
         }
-
         stage('Build') {
             steps {
-                bat 'npm run build'
+                sh 'npm run build'
             }
         }
-
         stage('Deploy') {
             steps {
-                bat 'npx vercel --prod --yes --token=%VERCEL_TOKEN%'
+                sh 'npx vercel --prod --token $VERCEL_TOKEN --yes'
             }
         }
     }
 
     post {
-        success {
-            echo 'Deployed to Vercel successfully.'
-        }
         failure {
             echo 'Pipeline failed. Check the console output.'
         }
